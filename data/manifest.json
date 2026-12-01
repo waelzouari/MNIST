@@ -1,0 +1,14 @@
+{
+    "dataset": "MNIST",
+    "total_images": 70000,
+    "train_ratio": 0.7,
+    "validation_ratio": 0.15,
+    "test_ratio": 0.15,
+    "train_size": 49000,
+    "validation_size": 10500,
+    "test_size": 10500,
+    "seed": 42,
+    "normalize": true,
+    "stratified": true,
+    "indices_file": "results/splits_seed42.npz"
+}

@@ -1,0 +1,22 @@
+{
+    "experiment_id": "FINAL_seed42_51cabcaa",
+    "model_version": "MNIST_AE_Classifier_v1",
+    "model_sha256": "d7686c9ef9bd114c51cb2b1de6644e67e4a2cd42d85dd42f8da9eba8cf84471a",
+    "dataset": "test",
+    "num_samples": 10500,
+    "accuracy": 0.9823809523809524,
+    "macro_precision": 0.9822372852083067,
+    "macro_recall": 0.9822121097798975,
+    "macro_f1": 0.9821892040708547,
+    "reconstruction_bce": 0.08551587164402008,
+    "reconstruction_mse": 0.007817507721483707,
+    "classification_ce": 0.0666700080037117,
+    "total_loss": 0.15218587964773178,
+    "psnr": 21.06931681124862,
+    "correct_predictions": 10315,
+    "incorrect_predictions": 185,
+    "evaluation_duration_seconds": 7.477024133000668,
+    "mean_evaluation_time_per_image_ms": 0.7120975364762542,
+    "test_set_evaluated": true,
+    "model_modified": false
+}

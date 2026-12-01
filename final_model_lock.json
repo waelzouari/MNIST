@@ -1,0 +1,12 @@
+{
+    "model_version": "MNIST_AE_Classifier_v1",
+    "experiment_id": "FINAL_seed42_51cabcaa",
+    "deployment_seed": 42,
+    "model_sha256": "d7686c9ef9bd114c51cb2b1de6644e67e4a2cd42d85dd42f8da9eba8cf84471a",
+    "metadata_sha256": "cb3a288ba9dc9e0a9fbe70144e78a1f070bd62c272b89fde0a9da0474f20f9af",
+    "config_sha256": "099b7803e62cc89101fb80291b433b7fb464931e9ed664200c1e4e6b1cce4fc3",
+    "training_plan_sha256": "2b9496d2356959741d44d20a48c3c0dd4720cb063b297ba63847c0c12c9845e8",
+    "split_sha256": "e65b81e519578e8eed10088c91199db9429a3a130a193407d3eacbae4d9af085",
+    "model_locked": true,
+    "selection_completed_before_test": true
+}

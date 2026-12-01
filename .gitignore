@@ -1,0 +1,28 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+tmp/
+data/mnist/
+data/MNIST/
+data/splits_TECH_*.npz
+data/manifest_TECH_*.json
+*.log
+*.tmp
+*.swp
+
+# Secrets et données propres à n8n restent dans le volume Docker nommé.
+*.key
+*.pem
+credentials.json
+n8n_data/
+
+# Les contenus produits à l'exécution restent persistants localement.
+checkpoints/*
+results/*
+exports/*
+!checkpoints/.gitkeep
+!results/.gitkeep
+!exports/.gitkeep

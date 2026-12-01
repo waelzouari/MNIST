@@ -1,0 +1,22 @@
+{
+    "framework": "PyTorch",
+    "activation": "Tanh",
+    "optimizer": "Adam",
+    "strategy": "joint_training",
+    "ae_type": "standard",
+    "reconstruction_loss": "BCE",
+    "learning_rate": 0.001,
+    "batch_size": 128,
+    "dropout": 0.0,
+    "weight_decay": 0.0,
+    "gradient_clip": null,
+    "lambda_rec": 1.0,
+    "lambda_cls": 1.0,
+    "momentum": 0.9,
+    "sparsity_lambda": 0.001,
+    "corruption_rate": 0.3,
+    "seed": 42,
+    "max_epochs": 50,
+    "patience": 7,
+    "min_delta": 0.0001
+}
