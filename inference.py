@@ -1,0 +1,67 @@
+"""Agent A4 : inférence réelle avec le modèle final gelé."""
+
+import json
+import time
+from pathlib import Path
+
+import torch
+
+from data_preparation import load_mnist_arrays
+from schemas import PredictionRequest
+
+
+ROOT = Path(__file__).resolve().parent
+INFERENCE_LOG = ROOT / "results" / "local_inferences.json"
+
+
+def predict(model, metadata: dict, request: PredictionRequest) -> dict:
+    images, labels = load_mnist_arrays()
+    outputs = []
+    model.eval()
+    for image_id in request.image_ids:
+        tensor = torch.from_numpy(images[image_id]).float().unsqueeze(0)
+        started = time.perf_counter()
+        with torch.inference_mode():
+            reconstruction, logits, latent = model(tensor)
+            probabilities = torch.softmax(logits, dim=1)[0]
+        elapsed = (time.perf_counter() - started) * 1000
+        predicted = int(probabilities.argmax().item())
+        item = {
+            "status": "success",
+            "experiment_id": request.experiment_id,
+            "image_id": image_id,
+            "true_label": int(labels[image_id]),
+            "predicted_class": predicted,
+            "confidence": float(probabilities[predicted].item()),
+            "probabilities": probabilities.tolist(),
+            "latent_vector": latent[0].tolist(),
+            "model_version": metadata["model_version"],
+            "inference_time_ms": elapsed,
+        }
+        if request.include_logits:
+            item["logits"] = logits[0].tolist()
+        if request.include_reconstruction:
+            item["reconstruction"] = reconstruction[0].tolist()
+        if len(item["probabilities"]) != 10 or abs(sum(item["probabilities"]) - 1) > 1e-5:
+            raise RuntimeError("Sortie Softmax invalide.")
+        if len(item["latent_vector"]) != 64:
+            raise RuntimeError("Dimension latente invalide.")
+        outputs.append(item)
+
+    existing = json.loads(INFERENCE_LOG.read_text()) if INFERENCE_LOG.exists() else []
+    existing.extend(outputs)
+    INFERENCE_LOG.parent.mkdir(exist_ok=True)
+    INFERENCE_LOG.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+    return {"status": "success", "agent": "A4", "count": len(outputs), "predictions": outputs}
+
+
+def evaluation_result() -> dict:
+    metrics = json.loads((ROOT / "final_test_metrics.json").read_text())
+    return {
+        "status": "success",
+        "agent": "A4",
+        "provenance": "Évaluation finale originale exécutée dans Google Colab après gel des choix.",
+        "recomputed": False,
+        "test_set_reused": False,
+        "metrics": metrics,
+    }
