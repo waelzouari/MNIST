@@ -1,0 +1,28 @@
+# Conformité au cahier des charges
+
+| Exigence | État | Fichiers | Preuve disponible |
+|---|---|---|---|
+| Architecture 784-256-64-256-784, tête 64-10 | Réalisé | `models.py` | modèle final chargé, 436 186 paramètres |
+| A1 conversation et validation déterministe | Réalisé, credential requis pour le chat | workflow, `schemas.py` | 70/15/15 accepté, somme invalide rejetée 422 |
+| A2 MNIST `[0,1]`, stratifié, reproductible | Réalisé | `data_preparation.py` | splits identiques pour seed 123, chevauchement nul |
+| Indépendance du test final | Réalisé | A2/A3 | indices test originaux identiques, A3 indique `test_set_used=false` |
+| A3 entraînement PyTorch réel | Réalisé | `training.py`, `models.py` | TECH_API_E1 et TECH_N8N_E1, une epoch CPU |
+| Optimiseurs et activations autorisés | Réalisé | schémas, modèles, training | validation des domaines et construction configurable |
+| Standard/Sparse/Denoising, S1/S2 | Réalisé | `training.py` | pénalité sparse, corruption DAE, pré-entraînement puis fine-tuning |
+| Early stopping et meilleur checkpoint | Réalisé | `training.py` | patience 7, min delta 1e-4, restauration des poids |
+| A4 inférence réelle | Réalisé | `inference.py` | 3 images, 10 probabilités, latent 64, reconstruction 784 |
+| Évaluation finale une seule fois | Réalisé | A4 | métriques lues avec provenance Colab, `recomputed=false` |
+| A5 agrégation/export | Réalisé | `export.py` | CSV/JSON/synthèse, originaux non modifiés |
+| Erreurs normalisées section 14.5 | Réalisé | `main.py` | `INVALID_PARAMETERS`, A2 et A3 normalisés |
+| Workflow importable avec cinq agents | Réalisé | workflow JSON | import n8n 2.39.5 réussi |
+| Workflow déclenche un entraînement | Réalisé | workflow JSON | exécution CLI complète jusqu'à A5 |
+| Docker Compose à deux services | Réalisé | Compose/Dockerfile | backend healthy, n8n accessible |
+| Modification top-2 en direct | Préparée, volontairement non appliquée | guide live | doit être réalisée sans coupure dans la vidéo |
+| Rapport PDF 5 pages + annexes | À produire par l'étudiant | hors dépôt actuel | livrable personnel |
+| Notebook Colab principal | À joindre par l'étudiant | absent du projet | livrable scientifique personnel |
+| Vidéo 10 min ±1, visage visible | À enregistrer par l'étudiant | guide démonstration | livrable personnel |
+| Journal 5 à 8 événements et déclaration IA | À rédiger par l'étudiant | absent | observations personnelles obligatoires |
+
+Les expériences techniques locales portent le préfixe `TECH_` et ne constituent
+pas des résultats scientifiques. Les checksums du modèle final et des partitions
+originales sont contrôlés avant et après les tests.
