@@ -67,6 +67,10 @@ coefficients de loss avant tout appel FastAPI.
 Le workflow est passé de 32 à 17 nœuds au total, soit de 27 à 12 nœuds
 fonctionnels hors Sticky Notes. A3 utilise un seul appel synchrone au lieu de la
 boucle Start/Wait/Status, sans dupliquer le moteur d'entraînement Python.
+La limite technique de 512 images n'est activée que si la demande contient
+explicitement « court », « rapide » ou « demo » ; le mot « test » seul conserve
+la partition complète. La réponse A5 garde le résultat A3 complet et affiche
+également la vraie classe et les dix probabilités de chaque inférence.
 
 Exemples de conversation :
 
@@ -117,6 +121,9 @@ Les checkpoints locaux vont dans `checkpoints/` et les historiques dans
 `results/`. Ils portent `execution_type=local_demo_training`, n'utilisent jamais
 le test final et ne remettent pas en cause la sélection scientifique Colab.
 Les anciens endpoints `/a3/train` et `/a3/status/{experiment_id}` restent disponibles.
+Sans `local_demo_max_samples`, une époque parcourt les 49 000 images de la
+partition d'entraînement originale et valide sur 10 500 images, sans toucher au
+jeu de test.
 
 ### Inférence et export
 

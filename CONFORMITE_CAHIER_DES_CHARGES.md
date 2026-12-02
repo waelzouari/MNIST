@@ -6,7 +6,7 @@
 | A1 conversation et validation déterministe | Réalisé sans clé API | workflow, `schemas.py` | huit demandes testées; 70/15/15 accepté; `Banana` et 70/20/20 rejetés explicitement |
 | A2 MNIST `[0,1]`, stratifié, reproductible | Réalisé | `data_preparation.py` | splits identiques pour seed 123, chevauchement nul |
 | Indépendance du test final | Réalisé | A2/A3 | indices test originaux identiques, A3 indique `test_set_used=false` |
-| A3 entraînement PyTorch réel | Réalisé | `training.py`, `models.py`, `/a3/train-sync` | une epoch CPU via un seul nœud n8n; moteur existant réutilisé |
+| A3 entraînement PyTorch réel | Réalisé | `training.py`, `models.py`, `/a3/train-sync` | une époque mesurée sur 49 000 train + 10 500 validation; rétropropagation, optimiseur et checkpoint réels |
 | Optimiseurs et activations autorisés | Réalisé | schémas, modèles, training | validation des domaines et construction configurable |
 | Standard/Sparse/Denoising, S1/S2 | Réalisé | `training.py` | pénalité sparse, corruption DAE, pré-entraînement puis fine-tuning |
 | Early stopping et meilleur checkpoint | Réalisé | `training.py` | patience 7, min delta 1e-4, restauration des poids |
@@ -16,6 +16,7 @@
 | Erreurs normalisées section 14.5 | Réalisé | `main.py` | `INVALID_PARAMETERS`, A2 et A3 normalisés |
 | Workflow importable avec cinq agents | Réalisé | `MNIST_Simple_Workflow.json` | import n8n 2.39.5 réussi; 12 nœuds fonctionnels et cinq Sticky Notes |
 | Workflow déclenche un entraînement | Réalisé | workflow JSON | A1, A2, A3 sync, A4 checkpoint local et A5 exécutés jusqu'au succès |
+| Conservation du contexte A3 | Réalisé | contrats A4/A5 et réponse finale | losses, accuracy, macro-F1, durée, best epoch et checkpoint conservés après inférence/export |
 | Arrêt sur erreur backend | Réalisé | sorties d'erreur HTTP | 60/20/20 accepté par A1 puis refusé par A2; A3 non déclenché |
 | Docker Compose à deux services | Réalisé | Compose/Dockerfile | backend healthy, n8n accessible |
 | Modification top-2 en direct | Préparée, volontairement non appliquée | guide live | doit être réalisée sans coupure dans la vidéo |

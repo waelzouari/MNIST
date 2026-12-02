@@ -74,7 +74,24 @@ def predict(model, metadata: dict, request: PredictionRequest) -> dict:
     existing.extend(outputs)
     INFERENCE_LOG.parent.mkdir(exist_ok=True)
     INFERENCE_LOG.write_text(json.dumps(existing, indent=2), encoding="utf-8")
-    return {"status": "success", "agent": "A4", "count": len(outputs), "predictions": outputs}
+    summary = "; ".join(
+        f"image {item['image_id']}: vraie classe {item['true_label']}, "
+        f"prédiction {item['predicted_class']}, probabilités "
+        f"[{', '.join(f'{value:.6f}' for value in item['probabilities'])}]"
+        for item in outputs
+    )
+    response = {"status": "success", "agent": "A4", "count": len(outputs), "predictions": outputs}
+    if request.training_result is not None:
+        response["training_result"] = request.training_result
+    response["export"] = {
+        "export_name": f"n8n_{int(time.time() * 1000)}",
+        "include_inferences": True,
+        "source_action": "train" if request.training_result is not None else "predict",
+        "conversation_summary": summary,
+        "training_result": request.training_result,
+        "inference_result": {"count": len(outputs), "predictions": outputs},
+    }
+    return response
 
 
 def evaluation_result() -> dict:

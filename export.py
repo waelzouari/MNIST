@@ -79,4 +79,6 @@ def export_results(request: ExportRequest) -> dict:
         "summary": summary,
         "source_action": request.source_action,
         "conversation_summary": request.conversation_summary,
+        "training_result": request.training_result,
+        "inference_result": request.inference_result,
     }

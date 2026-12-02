@@ -62,6 +62,7 @@ class PredictionRequest(BaseModel):
     include_logits: bool = True
     include_reconstruction: bool = True
     checkpoint: str | None = None
+    training_result: dict | None = None
 
     @model_validator(mode="after")
     def validate_ids(self):
@@ -75,4 +76,6 @@ class ExportRequest(BaseModel):
     include_inferences: bool = True
     source_action: str | None = None
     conversation_summary: str | None = None
+    training_result: dict | None = None
+    inference_result: dict | None = None
 

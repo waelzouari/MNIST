@@ -52,6 +52,9 @@ par A2 est transmise directement à A3. Montrer :
 - checkpoint, historique, meilleur epoch, durée et `test_set_used=false`.
 
 Ne jamais présenter cet essai court comme une nouvelle conclusion scientifique.
+Préciser que « court », « rapide » ou « demo » active explicitement 512 images ;
+le mot « test » n'active aucune réduction. Pour la preuve complète, une époque
+sans cette option parcourt 49 000 images train et 10 500 images validation.
 
 ## 4:30 à 5:30 - Résultats scientifiques
 
@@ -64,6 +67,7 @@ Exécuter exactement les images `1609`, `22184`, `61706`. Vérifier pour chacune
 
 - classe réelle et prédite ;
 - 10 probabilités dont la somme est proche de 1 ;
+- la vraie classe MNIST à côté de la classe prédite ;
 - confiance = maximum ;
 - 64 valeurs latentes et reconstruction de 784 valeurs ;
 - absence des champs top-2.
