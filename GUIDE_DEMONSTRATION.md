@@ -16,13 +16,19 @@ Dans le chat n8n : « Prépare une répartition 70/15/15 avec la seed 42. »
 Montrer le JSON validé, les tailles 49 000/10 500/10 500, la stratification,
 l'absence de chevauchement et `reused_original_splits=true`.
 
+Montrer qu'A1 est un nœud Code JavaScript local : la démonstration ne dépend
+d'aucun compte externe, credential ou accès à un modèle de langage.
+
 Montrer rapidement qu'une somme invalide produit `INVALID_PARAMETERS`.
 
 ## 2:30 à 4:30 - A3
 
-Demander un entraînement Tanh/Adam d'une epoch pour la démonstration. Montrer :
+Demander un entraînement Tanh/Adam d'une epoch pour la démonstration. L'identifiant
+`LOCAL_...` est généré automatiquement et la référence de partitions retournée
+par A2 est transmise directement à A3. Montrer :
 
 - le retour asynchrone et la boucle Wait + statut ;
+- la sortie séparée en cas d'échec, d'interruption ou après 60 suivis ;
 - les losses reconstruction/classification/totale ;
 - accuracy, macro-F1, métriques par classe et norme du gradient ;
 - checkpoint, historique, meilleur epoch, durée et `test_set_used=false`.

@@ -14,7 +14,7 @@ Chat n8n -> A1 validation -> A2 préparation -> A3 entraînement local
                     |-----> A5 consultation/export
 ```
 
-- **A1** : Chat Trigger + AI Agent, extraction JSON, validation déterministe et routage.
+- **A1** : Chat Trigger + analyseur JavaScript local, validation déterministe et routage.
 - **A2** : MNIST normalisé dans `[0,1]`, partitions stratifiées et test original préservé.
 - **A3** : PyTorch CPU, tâche d'arrière-plan, un entraînement à la fois, early stopping et checkpoints.
 - **A4** : inférence avec `final_model.pt` et consultation des métriques Colab gelées.
@@ -48,18 +48,20 @@ docker compose logs -f n8n
 Ne pas utiliser `docker compose down -v`, qui supprimerait le volume n8n de ce
 projet. Si un port est occupé, modifiez `BACKEND_PORT` ou `N8N_PORT` dans `.env`.
 
-## Workflow n8n et credential LLM
+## Workflow n8n sans clé API
 
 Importez `n8n/MNIST_Workflow.json` avec **Import from File**. Le workflow possède
-un Chat Trigger pour la démonstration et un Manual Trigger pour les tests sans
-credential. Dans le nœud **LLM configurable** :
+un Chat Trigger pour la démonstration et un Manual Trigger qui exécute les six
+scénarios techniques. Aucune clé API et aucun credential LLM ne sont nécessaires.
 
-1. créez ou sélectionnez un credential OpenAI dans n8n ;
-2. saisissez la clé uniquement dans l'interface n8n ;
-3. choisissez un modèle compatible, puis sauvegardez ;
-4. ouvrez le Chat Trigger et testez la conversation.
+- `n8n/MNIST_Workflow_Simple.json` est la version pédagogique validée.
+- `n8n/MNIST_Workflow.json` est la copie principale de cette version.
+- `n8n/MNIST_Workflow_Backup_AI.json` conserve l'ancien workflow AI/OpenAI.
 
-La clé reste dans le volume n8n et n'apparaît jamais dans Git ou le JSON.
+Le nœud **A1 - Analyse conversationnelle** reconnaît l'intention et extrait les
+ratios, la seed, l'activation, l'optimiseur, les epochs, le batch size, le
+learning rate, la stratégie, le type d'auto-encodeur et la régularisation. Le
+nœud suivant applique les contrôles déterministes avant tout appel FastAPI.
 
 Exemples de conversation :
 
@@ -131,7 +133,8 @@ top-2 ne sont volontairement pas encore intégrés : voir `GUIDE_MODIFICATION_LI
 - `TRAINING_BUSY` : attendre la fin de l'unique entraînement actif.
 - `UNKNOWN_EXPERIMENT` : utiliser exactement l'identifiant fourni au démarrage.
 - MNIST indisponible : vérifier l'accès réseau du backend au premier appel A2.
-- Chat sans réponse : configurer le credential dans **LLM configurable**.
+- Demande non reconnue : utiliser explicitement préparation, entraînement,
+  inférence/prédiction, évaluation/résultats scientifiques ou export.
 - Port occupé : vérifier avec `lsof -nP -iTCP:8000 -sTCP:LISTEN` et le port 5678.
 
 Toutes les erreurs API suivent le contrat `status`, `error_code`, `message`,
