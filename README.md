@@ -16,8 +16,8 @@ Chat n8n -> A1 validation -> A2 préparation -> A3 entraînement local
 
 - **A1** : Chat Trigger + analyseur JavaScript local, validation déterministe et routage.
 - **A2** : MNIST normalisé dans `[0,1]`, partitions stratifiées et test original préservé.
-- **A3** : PyTorch CPU, tâche d'arrière-plan, un entraînement à la fois, early stopping et checkpoints.
-- **A4** : inférence avec `final_model.pt` et consultation des métriques Colab gelées.
+- **A3** : PyTorch CPU, endpoint synchrone simple pour n8n et endpoints asynchrones conservés pour compatibilité.
+- **A4** : inférence avec `final_model.pt` ou le checkpoint local produit par A3, et consultation des métriques Colab gelées.
 - **A5** : agrégation des 39 expériences scientifiques et des essais locaux, CSV/JSON sans écrasement.
 
 Docker Compose contient seulement `backend` et `n8n`. Dans n8n, les appels
@@ -50,18 +50,23 @@ projet. Si un port est occupé, modifiez `BACKEND_PORT` ou `N8N_PORT` dans `.env
 
 ## Workflow n8n sans clé API
 
-Importez `n8n/MNIST_Workflow.json` avec **Import from File**. Le workflow possède
-un Chat Trigger pour la démonstration et un Manual Trigger qui exécute les six
-scénarios techniques. Aucune clé API et aucun credential LLM ne sont nécessaires.
+Importez `n8n/MNIST_Simple_Workflow.json` avec **Import from File**. Le workflow
+possède un Chat Trigger pour la démonstration et un Manual Trigger qui exécute
+les scénarios techniques. Aucune clé API et aucun credential LLM ne sont nécessaires.
 
-- `n8n/MNIST_Workflow_Simple.json` est la version pédagogique validée.
+- `n8n/MNIST_Simple_Workflow.json` est la nouvelle version pédagogique validée.
 - `n8n/MNIST_Workflow.json` est la copie principale de cette version.
+- `n8n/MNIST_Workflow_Backup_32_Nodes.json` conserve le précédent workflow détaillé.
 - `n8n/MNIST_Workflow_Backup_AI.json` conserve l'ancien workflow AI/OpenAI.
 
-Le nœud **A1 - Analyse conversationnelle** reconnaît l'intention et extrait les
+Le nœud **A1 — Analyse et validation** reconnaît l'intention, extrait et valide les
 ratios, la seed, l'activation, l'optimiseur, les epochs, le batch size, le
-learning rate, la stratégie, le type d'auto-encodeur et la régularisation. Le
-nœud suivant applique les contrôles déterministes avant tout appel FastAPI.
+learning rate, la stratégie, le type d'auto-encodeur, la régularisation et les
+coefficients de loss avant tout appel FastAPI.
+
+Le workflow est passé de 32 à 17 nœuds au total, soit de 27 à 12 nœuds
+fonctionnels hors Sticky Notes. A3 utilise un seul appel synchrone au lieu de la
+boucle Start/Wait/Status, sans dupliquer le moteur d'entraînement Python.
 
 Exemples de conversation :
 
@@ -80,6 +85,7 @@ Exemples de conversation :
 | POST | `/a2/prepare` | A2 | Téléchargement/cache MNIST et partitions |
 | POST | `/a3/train` | A3 | Démarrage asynchrone d'un entraînement |
 | GET | `/a3/status/{experiment_id}` | A3 | Suivi et résultat de l'entraînement |
+| POST | `/a3/train-sync` | A3 | Entraînement synchrone utilisé par le workflow simple |
 | POST | `/a4/predict` | A4 | Inférence sur des identifiants MNIST |
 | GET | `/a4/evaluate` | A4 | Métriques finales Colab, sans réévaluation |
 | GET | `/a5/experiments` | A5 | Expériences scientifiques et locales |
@@ -101,16 +107,16 @@ du test final original sont gelés. A2 crée alors un nouveau fichier sans écra
 ### Entraînement local
 
 ```bash
-curl -X POST http://localhost:8000/a3/train \
+curl -X POST http://localhost:8000/a3/train-sync \
   -H 'Content-Type: application/json' \
   -d '{"experiment_id":"DEMO_E1","activation":"Tanh","strategy":"joint_training","optimizer":"Adam","ae_type":"standard","reconstruction_loss":"BCE","learning_rate":0.001,"batch_size":128,"max_epochs":1,"patience":7,"min_delta":0.0001,"dropout":0,"weight_decay":0,"lambda_rec":1,"lambda_cls":1,"momentum":0.9,"sparsity_lambda":0.001,"corruption_rate":0.3,"seed":42}'
 
-curl http://localhost:8000/a3/status/DEMO_E1
 ```
 
 Les checkpoints locaux vont dans `checkpoints/` et les historiques dans
 `results/`. Ils portent `execution_type=local_demo_training`, n'utilisent jamais
 le test final et ne remettent pas en cause la sélection scientifique Colab.
+Les anciens endpoints `/a3/train` et `/a3/status/{experiment_id}` restent disponibles.
 
 ### Inférence et export
 

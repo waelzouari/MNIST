@@ -61,6 +61,7 @@ class PredictionRequest(BaseModel):
     image_ids: list[int] = Field(min_length=1, max_length=100)
     include_logits: bool = True
     include_reconstruction: bool = True
+    checkpoint: str | None = None
 
     @model_validator(mode="after")
     def validate_ids(self):
@@ -72,4 +73,6 @@ class PredictionRequest(BaseModel):
 class ExportRequest(BaseModel):
     export_name: str = Field(default="mnist_export", min_length=1, max_length=80, pattern=r"^[A-Za-z0-9_.-]+$")
     include_inferences: bool = True
+    source_action: str | None = None
+    conversation_summary: str | None = None
 

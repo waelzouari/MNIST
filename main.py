@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import time
 
 import torch
 from fastapi import FastAPI, HTTPException, Request
@@ -17,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from data_preparation import prepare_mnist
 from export import all_experiments, export_results
-from inference import evaluation_result, predict
+from inference import evaluation_result, load_local_model, predict
 from models import FinalAutoEncoderClassifier
 from schemas import ExportRequest, PredictionRequest, PreparationRequest, TrainingRequest
 from training import get_training_status, start_training
@@ -137,6 +138,30 @@ def a3_train(request: TrainingRequest) -> dict:
         raise HTTPException(409, error_payload("TRAINING_BUSY", str(exc), "A3", request.experiment_id)) from exc
 
 
+@app.post("/a3/train-sync", tags=["A3 - Entraînement"])
+def a3_train_sync(request: TrainingRequest) -> dict:
+    """Réutilise le moteur asynchrone et attend son résultat pour le workflow simple."""
+    try:
+        start_training(request)
+    except ValueError as exc:
+        raise HTTPException(409, error_payload("DUPLICATE_EXPERIMENT", str(exc), "A3", request.experiment_id)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(409, error_payload("TRAINING_BUSY", str(exc), "A3", request.experiment_id)) from exc
+
+    deadline = time.monotonic() + 1800
+    while time.monotonic() < deadline:
+        result = get_training_status(request.experiment_id)
+        if result["status"] == "completed":
+            return result
+        if result["status"] in {"failed", "interrupted"}:
+            raise HTTPException(
+                500,
+                error_payload("TRAINING_FAILED", result.get("message", "Entraînement interrompu."), "A3", request.experiment_id),
+            )
+        time.sleep(0.2)
+    raise HTTPException(504, error_payload("TRAINING_TIMEOUT", "Délai maximal de 30 minutes dépassé.", "A3", request.experiment_id))
+
+
 @app.get("/a3/status/{experiment_id}", tags=["A3 - Entraînement"])
 def a3_status(experiment_id: str) -> dict:
     try:
@@ -148,7 +173,11 @@ def a3_status(experiment_id: str) -> dict:
 @app.post("/a4/predict", tags=["A4 - Inférence"])
 def a4_predict(request: PredictionRequest) -> dict:
     try:
-        return predict(app.state.model, app.state.metadata, request)
+        if request.checkpoint:
+            model, metadata = load_local_model(request)
+        else:
+            model, metadata = app.state.model, app.state.metadata
+        return predict(model, metadata, request)
     except Exception as exc:
         raise HTTPException(500, error_payload("INFERENCE_FAILED", str(exc), "A4", request.experiment_id)) from exc
 

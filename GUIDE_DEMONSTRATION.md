@@ -8,7 +8,25 @@ Présenter les cinq agents et distinguer clairement :
 - les essais locaux n8n, uniquement démonstratifs et évalués sur validation ;
 - le modèle final gelé utilisé par A4.
 
-Montrer `docker compose ps`, puis Swagger et n8n.
+Montrer `docker compose ps`, puis Swagger et n8n. Le workflow comporte 12 nœuds
+fonctionnels seulement, organisés horizontalement.
+
+## Les nœuds à expliquer
+
+| Nœud | Entrée | Traitement | Sortie / rôle |
+|---|---|---|---|
+| Chat Trigger | phrase utilisateur | reçoit le message | démarre la conversation |
+| Manual Trigger | clic | injecte les scénarios techniques | test sans interface chat |
+| A1 — Analyse et validation | texte | extrait et valide tous les paramètres | action JSON normalisée ou erreurs |
+| Switch — Action | action A1 | choisit un seul parcours | préparation, train, prédiction, évaluation ou export |
+| A2 — Préparation MNIST | proportions et seed | appelle `/a2/prepare` | manifeste et vraie référence des partitions |
+| A2 — Vers entraînement ? | action originale | sépare préparation seule et entraînement | A3 ou réponse directe |
+| A3 — Entraînement MNIST | config + partitions A2 | appelle `/a3/train-sync` | métriques, historique et checkpoint local |
+| A4 — Inférence MNIST | modèle final ou checkpoint A3 | prédit trois images | probabilités, logits, latent et reconstruction |
+| A4 — Évaluation scientifique | aucune donnée de test recalculée | lit les métriques Colab | résultats finaux avec provenance |
+| A5 — Agrégation et export | résultat A4 ou demande export | génère CSV/JSON | fichiers et synthèse |
+| Réponse utilisateur | résultat d'un agent | formule une phrase courte | réponse compréhensible dans le chat |
+| Réponse erreur | erreur A1 ou HTTP | conserve le message explicite | arrêt du parcours sans agent suivant |
 
 ## 1:00 à 2:30 - A1 et A2
 
@@ -27,8 +45,8 @@ Demander un entraînement Tanh/Adam d'une epoch pour la démonstration. L'identi
 `LOCAL_...` est généré automatiquement et la référence de partitions retournée
 par A2 est transmise directement à A3. Montrer :
 
-- le retour asynchrone et la boucle Wait + statut ;
-- la sortie séparée en cas d'échec, d'interruption ou après 60 suivis ;
+- l'unique nœud HTTP A3 et l'endpoint `/a3/train-sync` ;
+- que les anciens endpoints asynchrones sont seulement conservés pour compatibilité ;
 - les losses reconstruction/classification/totale ;
 - accuracy, macro-F1, métriques par classe et norme du gradient ;
 - checkpoint, historique, meilleur epoch, durée et `test_set_used=false`.

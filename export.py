@@ -77,4 +77,6 @@ def export_results(request: ExportRequest) -> dict:
         "status": "success", "agent": "A5", "experiment_count": len(experiments),
         "files": [str(p.relative_to(ROOT)) for p in (json_path, csv_path, summary_path)],
         "summary": summary,
+        "source_action": request.source_action,
+        "conversation_summary": request.conversation_summary,
     }

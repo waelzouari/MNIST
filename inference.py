@@ -7,11 +7,33 @@ from pathlib import Path
 import torch
 
 from data_preparation import load_mnist_arrays
+from models import AutoEncoderClassifier
 from schemas import PredictionRequest
 
 
 ROOT = Path(__file__).resolve().parent
 INFERENCE_LOG = ROOT / "results" / "local_inferences.json"
+
+
+def load_local_model(request: PredictionRequest) -> tuple[torch.nn.Module, dict]:
+    """Charge uniquement un checkpoint local déclaré dans le dossier checkpoints."""
+    checkpoint_path = (ROOT / str(request.checkpoint)).resolve()
+    checkpoints_dir = (ROOT / "checkpoints").resolve()
+    if checkpoint_path.parent != checkpoints_dir or not checkpoint_path.is_file():
+        raise FileNotFoundError("Checkpoint local absent ou chemin non autorisé.")
+    history_path = ROOT / "results" / f"{request.experiment_id}_history.json"
+    if not history_path.is_file():
+        raise FileNotFoundError("Historique local nécessaire pour reconstruire le modèle.")
+    history = json.loads(history_path.read_text(encoding="utf-8"))
+    config = history["parameters"]
+    model = AutoEncoderClassifier(config["activation"], config.get("dropout", 0.0))
+    model.load_state_dict(torch.load(checkpoint_path, map_location="cpu", weights_only=True))
+    model.eval()
+    metadata = {
+        "model_version": f"LOCAL_DEMO_{request.experiment_id}",
+        "experiment_id": request.experiment_id,
+    }
+    return model, metadata
 
 
 def predict(model, metadata: dict, request: PredictionRequest) -> dict:

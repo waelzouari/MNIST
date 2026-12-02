@@ -35,18 +35,18 @@ Puis, dans le dictionnaire `item`, après `confidence`, ajouter :
 
 ## 3. Modifier A5
 
-Ouvrir `export.py`. Dans `export_results`, après le chargement des inférences,
-ajouter une validation explicite avant l'écriture du JSON :
+Ouvrir `export.py`. Après la création du fichier JSON, créer aussi un CSV des
+inférences du nouvel export :
 
 ```python
-for inference in payload.get("inferences", []):
-    required = {"top2_class", "top2_probability", "prediction_margin"}
-    if not required.issubset(inference):
-        raise ValueError("Les champs top-2 sont absents d'une inférence.")
+inferences_csv = EXPORTS_DIR / f"{request.export_name}_inferences.csv"
+pd.json_normalize(payload.get("inferences", [])).to_csv(inferences_csv, index=False)
 ```
 
-Cette modification prouve que l'agent d'export connaît et contrôle la nouvelle
-interface. Elle ne change aucune métrique scientifique.
+Ajouter ensuite `str(inferences_csv)` à la liste `files` retournée. Cette
+modification prouve que l'agent A5 propage la nouvelle interface sans exiger que
+les anciennes inférences, créées avant la vidéo, possèdent déjà ces champs. Elle
+ne change aucune métrique scientifique.
 
 ## 4. Reconstruire et réexécuter
 
@@ -54,11 +54,10 @@ interface. Elle ne change aucune métrique scientifique.
 docker compose up -d --build backend
 ```
 
-Supprimer uniquement le fichier d'inférences local si vous voulez un export ne
-contenant que la nouvelle structure, ou choisir un nouveau nom d'export. Ne
-supprimez aucun fichier scientifique.
-
-Réexécuter exactement `1609`, `22184`, `61706`, puis A5 export.
+Réexécuter exactement `1609`, `22184`, `61706` avec l'identifiant
+`LIVE_TOP2`, puis lancer A5 avec un nouveau nom d'export. Ne supprimez aucun
+fichier scientifique. Vérifier que les trois nouvelles lignes sont présentes
+dans le JSON et dans le CSV, avec les trois nouvelles colonnes.
 
 ## 5. Vérification numérique
 
