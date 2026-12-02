@@ -69,6 +69,19 @@ def export_results(request: ExportRequest) -> dict:
         "failed_or_interrupted": sum(str(e.get("status", "")).lower() in {"failed", "interrupted"} for e in experiments),
         "inference_count": len(payload.get("inferences", [])),
     }
+    if request.inference_result:
+        summary["top2_predictions"] = [
+            {
+                "image_id": prediction["image_id"],
+                "predicted_class": prediction["predicted_class"],
+                "confidence": prediction["confidence"],
+                "top2_class": prediction["top2_class"],
+                "top2_probability": prediction["top2_probability"],
+                "prediction_margin": prediction["prediction_margin"],
+            }
+            for prediction in request.inference_result.get("predictions", [])
+            if "top2_class" in prediction
+        ]
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return {
         "status": "success", "agent": "A5", "experiment_count": len(experiments),

@@ -1,5 +1,4 @@
 {
-  "id": "MNISTLinearSimple01",
   "name": "MNIST - Pipeline simple A1 à A5",
   "nodes": [
     {
@@ -622,9 +621,12 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "3101d2fa-f072-4721-976c-305234e2ad17",
+  "versionId": "5b7e3e10-a2de-4a62-bb4b-6557649037c7",
   "meta": {
-    "templateCredsSetupCompleted": true
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6c2e2a1c2eb6ba2c7323c041ce6044c7a59b2922799f85645b19fff995d217bd"
   },
+  "nodeGroups": [],
+  "id": "MNISTLinearSimple01",
   "tags": []
 }

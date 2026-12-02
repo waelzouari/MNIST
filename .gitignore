@@ -26,3 +26,4 @@ exports/*
 !checkpoints/.gitkeep
 !results/.gitkeep
 !exports/.gitkeep
+submission_inputs/*

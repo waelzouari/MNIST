@@ -47,6 +47,13 @@ def predict(model, metadata: dict, request: PredictionRequest) -> dict:
             probabilities = torch.softmax(logits, dim=1)[0]
         elapsed = (time.perf_counter() - started) * 1000
         predicted = int(probabilities.argmax().item())
+
+        top2_class = max(
+            (i for i in range(len(probabilities)) if i != predicted),
+            key=lambda i: probabilities[i].item(),
+        )
+        top2_probability = float(probabilities[top2_class].item())
+        prediction_margin = float(probabilities[predicted].item()) - top2_probability
         item = {
             "status": "success",
             "experiment_id": request.experiment_id,
@@ -54,6 +61,9 @@ def predict(model, metadata: dict, request: PredictionRequest) -> dict:
             "true_label": int(labels[image_id]),
             "predicted_class": predicted,
             "confidence": float(probabilities[predicted].item()),
+            "top2_class": top2_class,
+            "top2_probability": top2_probability,
+            "prediction_margin": prediction_margin,
             "probabilities": probabilities.tolist(),
             "latent_vector": latent[0].tolist(),
             "model_version": metadata["model_version"],

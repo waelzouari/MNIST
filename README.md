@@ -145,10 +145,12 @@ Au démarrage, le backend vérifie le SHA-256 de `models/final_model.pt` contre
 ses métadonnées. A4 renvoie `recomputed=false` pour l'évaluation scientifique.
 Les fichiers sous `scientific_results/` ne sont jamais écrits par l'application.
 
-La sortie A4 initiale contient la vraie classe, la prédiction, dix probabilités,
-64 valeurs latentes et éventuellement la reconstruction. Les champs top-2 ne
-sont volontairement pas présents : voir
-`docs/GUIDE_MODIFICATION_LIVE.md` pour la modification filmée.
+La sortie A4 contient la vraie classe, la prédiction, dix probabilités,
+la seconde classe la plus probable (`top2_class`, `top2_probability`), la marge
+Top-1/Top-2 (`prediction_margin`), 64 valeurs latentes et éventuellement la
+reconstruction. A5 conserve ces champs dans la synthèse d'export lorsque le
+résultat d'inférence est transmis. La modification filmée est documentée dans
+`docs/GUIDE_MODIFICATION_LIVE.md`.
 
 Les commandes et résultats attendus pour la présentation sont détaillés dans
 `docs/GUIDE_DEMONSTRATION.md` et la conformité dans
