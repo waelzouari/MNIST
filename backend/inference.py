@@ -2,26 +2,25 @@
 
 import json
 import time
-from pathlib import Path
 
 import torch
 
-from data_preparation import load_mnist_arrays
-from models import AutoEncoderClassifier
-from schemas import PredictionRequest
+from backend import CHECKPOINTS_DIR, LOCAL_RESULTS_DIR, PROJECT_ROOT, SCIENTIFIC_RESULTS_DIR
+from backend.data_preparation import load_mnist_arrays
+from backend.models import AutoEncoderClassifier
+from backend.schemas import PredictionRequest
 
 
-ROOT = Path(__file__).resolve().parent
-INFERENCE_LOG = ROOT / "results" / "local_inferences.json"
+INFERENCE_LOG = LOCAL_RESULTS_DIR / "local_inferences.json"
 
 
 def load_local_model(request: PredictionRequest) -> tuple[torch.nn.Module, dict]:
     """Charge uniquement un checkpoint local déclaré dans le dossier checkpoints."""
-    checkpoint_path = (ROOT / str(request.checkpoint)).resolve()
-    checkpoints_dir = (ROOT / "checkpoints").resolve()
+    checkpoint_path = (PROJECT_ROOT / str(request.checkpoint)).resolve()
+    checkpoints_dir = CHECKPOINTS_DIR.resolve()
     if checkpoint_path.parent != checkpoints_dir or not checkpoint_path.is_file():
         raise FileNotFoundError("Checkpoint local absent ou chemin non autorisé.")
-    history_path = ROOT / "results" / f"{request.experiment_id}_history.json"
+    history_path = LOCAL_RESULTS_DIR / f"{request.experiment_id}_history.json"
     if not history_path.is_file():
         raise FileNotFoundError("Historique local nécessaire pour reconstruire le modèle.")
     history = json.loads(history_path.read_text(encoding="utf-8"))
@@ -95,7 +94,7 @@ def predict(model, metadata: dict, request: PredictionRequest) -> dict:
 
 
 def evaluation_result() -> dict:
-    metrics = json.loads((ROOT / "final_test_metrics.json").read_text())
+    metrics = json.loads((SCIENTIFIC_RESULTS_DIR / "final_test_metrics.json").read_text())
     return {
         "status": "success",
         "agent": "A4",

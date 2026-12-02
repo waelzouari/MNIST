@@ -46,7 +46,7 @@ Demander un entraînement Tanh/Adam d'une epoch pour la démonstration. L'identi
 par A2 est transmise directement à A3. Montrer :
 
 - l'unique nœud HTTP A3 et l'endpoint `/a3/train-sync` ;
-- que les anciens endpoints asynchrones sont seulement conservés pour compatibilité ;
+- que l'API expose uniquement l'endpoint synchrone, sans boucle de polling ;
 - les losses reconstruction/classification/totale ;
 - accuracy, macro-F1, métriques par classe et norme du gradient ;
 - checkpoint, historique, meilleur epoch, durée et `test_set_used=false`.
@@ -76,7 +76,7 @@ Conserver ces trois identifiants pour la séquence continue suivante.
 
 ## 7:00 à 8:30 - Modification commune en direct
 
-Suivre `GUIDE_MODIFICATION_LIVE.md` sans coupure : JSON initial, fichier A4,
+Suivre `docs/GUIDE_MODIFICATION_LIVE.md` sans coupure : JSON initial, fichier A4,
 bloc ajouté, fichier A5, réexécution des mêmes images, nouveau JSON et trois
 soustractions numériques.
 

@@ -1,17 +1,15 @@
 """Agent A2 : téléchargement, validation et partitions reproductibles de MNIST."""
 
 import json
-from pathlib import Path
 
 import numpy as np
 from sklearn.model_selection import train_test_split
 from torchvision.datasets import MNIST
 
-from schemas import PreparationRequest
+from backend import DATA_DIR, PROJECT_ROOT
+from backend.schemas import PreparationRequest
 
 
-ROOT = Path(__file__).resolve().parent
-DATA_DIR = ROOT / "data"
 ORIGINAL_SPLITS = DATA_DIR / "splits_seed42.npz"
 
 
@@ -78,7 +76,7 @@ def prepare_mnist(request: PreparationRequest) -> dict:
         "normalize": request.normalize,
         "normalization": "pixels_divided_by_255_[0,1]",
         "stratified": True,
-        "partitions_file": str(split_path.relative_to(ROOT)),
+        "partitions_file": str(split_path.relative_to(PROJECT_ROOT)),
         "original_test_preserved": True,
         "reused_original_splits": reused_original,
         "overlap_count": 0,
@@ -86,7 +84,7 @@ def prepare_mnist(request: PreparationRequest) -> dict:
     if not reused_original:
         manifest_path = DATA_DIR / f"manifest_{request.experiment_id}.json"
         manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-        manifest["manifest_file"] = str(manifest_path.relative_to(ROOT))
+        manifest["manifest_file"] = str(manifest_path.relative_to(PROJECT_ROOT))
     else:
         manifest["manifest_file"] = "data/manifest.json"
     return manifest

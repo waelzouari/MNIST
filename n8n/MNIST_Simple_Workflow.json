@@ -5,7 +5,7 @@
     {
       "parameters": {
         "content": "## A1 - Interaction et validation\nAnalyse locale, valeurs par défaut, contrôles déterministes et routage.",
-        "height": 220,
+        "height": 444,
         "width": 650,
         "color": 5
       },
@@ -14,14 +14,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -1100,
-        -360
+        -1104,
+        -368
       ]
     },
     {
       "parameters": {
         "content": "## A2 - Préparation MNIST\nNormalisation, stratification, partitions et manifeste.",
-        "height": 220,
+        "height": 364,
         "width": 380,
         "color": 4
       },
@@ -30,14 +30,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -380,
-        -360
+        -384,
+        -384
       ]
     },
     {
       "parameters": {
         "content": "## A3 - Entraînement MNIST\nEndpoint synchrone réutilisant le moteur PyTorch existant.",
-        "height": 220,
+        "height": 476,
         "width": 380,
         "color": 3
       },
@@ -47,14 +47,14 @@
       "typeVersion": 1,
       "position": [
         80,
-        -360
+        -384
       ]
     },
     {
       "parameters": {
         "content": "## A4 - Inférence / évaluation\nModèle final ou checkpoint local, sans réévaluation du test.",
-        "height": 420,
-        "width": 430,
+        "height": 628,
+        "width": 446,
         "color": 6
       },
       "id": "note-a4-linear",
@@ -62,14 +62,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        540,
-        -360
+        528,
+        -368
       ]
     },
     {
       "parameters": {
         "content": "## A5 - Agrégation / export\nCSV, JSON, traçabilité et résultats originaux préservés.",
-        "height": 300,
+        "height": 492,
         "width": 430,
         "color": 2
       },
@@ -79,7 +79,7 @@
       "typeVersion": 1,
       "position": [
         1040,
-        -360
+        -368
       ]
     },
     {
@@ -92,7 +92,7 @@
       "typeVersion": 1.4,
       "position": [
         -1040,
-        -220
+        -224
       ],
       "webhookId": "mnist-linear-chat"
     },
@@ -104,12 +104,12 @@
       "typeVersion": 1,
       "position": [
         -1040,
-        -60
+        -64
       ]
     },
     {
       "parameters": {
-        "jsCode": "const technicalMessages=[\n'Prépare MNIST avec une répartition 70/15/15 et seed 42.',\n'Prépare MNIST avec une répartition 70/20/20.',\n'Prépare MNIST avec une répartition 60/20/20.',\n'Entraîne MNIST avec Adam, Tanh, 1 epoch, batch size 128, learning rate 0.001, répartition 70/15/15 et entraînement court.',\n'Prédit les images 1609, 22184 et 61706.',\n'Affiche les résultats scientifiques.',\n'Exporte toutes les expériences.',\n'Entraîne MNIST avec l optimiseur Banana.'\n];\nconst source=$input.all(); const inputs=source.length===1&&!source[0].json.chatInput?technicalMessages.map(chatInput=>({json:{chatInput,technicalTest:true}})):source;\nfunction clean(v){return String(v).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();}\nfunction valueAfter(text,re){const m=text.match(re);return m?Number(m[1].replace(',','.')):null;}\nreturn inputs.map((item,index)=>{const original=String(item.json.chatInput||'').trim();const text=clean(original);const errors=[];let action='invalid';\nif(/export/.test(text))action='export';else if(/predit|prediction|infer/.test(text))action='predict';else if(/resultats? scientifiques?|metriques?|evalu/.test(text))action='evaluate';else if(/entrain/.test(text))action='train';else if(/prepare|repartition|partition/.test(text))action='prepare';else errors.push('Action non reconnue: utilisez préparation, entraînement, inférence, évaluation ou export.');\nconst stamp=Date.now();const suffix=Math.random().toString(36).slice(2,7).toUpperCase();const experimentId=action==='train'?`LOCAL_${stamp}_${suffix}`:`REQ_${stamp}_${index}_${suffix}`;\nlet ratios=[0.70,0.15,0.15];const rm=text.match(/(\\d+(?:[.,]\\d+)?)\\s*%?\\s*[\\/-]\\s*(\\d+(?:[.,]\\d+)?)\\s*%?\\s*[\\/-]\\s*(\\d+(?:[.,]\\d+)?)/);if(rm){ratios=rm.slice(1).map(v=>Number(v.replace(',','.')));if(ratios.some(v=>v>1))ratios=ratios.map(v=>v/100);}\nconst seed=valueAfter(text,/(?:seed|graine)\\s*(?:=|:)?\\s*(\\d+)/)??42;const prepare={experiment_id:experimentId,train_ratio:ratios[0],validation_ratio:ratios[1],test_ratio:ratios[2],seed,normalize:true,stratified:true};\nconst activations={'leaky relu':'LeakyReLU','leaky-relu':'LeakyReLU',leakyrelu:'LeakyReLU',sigmoid:'Sigmoid',tanh:'Tanh',relu:'ReLU',silu:'SiLU',swish:'SiLU',gelu:'GELU',swiglu:'SwiGLU'};let activation='Tanh';for(const [k,v] of Object.entries(activations))if(text.includes(k)){activation=v;break;}const explicitActivation=text.match(/activation\\s*(?:=|:)?\\s*([a-z0-9_-]+(?:\\s+relu)?)/);if(explicitActivation&&!Object.keys(activations).some(k=>k.replace(/[ _-]/g,'')===explicitActivation[1].replace(/[ _-]/g,'')))errors.push(`Activation non reconnue: ${explicitActivation[1]}.`);\nconst optimizers={adamw:'AdamW',adam:'Adam',rmsprop:'RMSProp','sgd avec momentum':'SGD_momentum','sgd momentum':'SGD_momentum',sgd:'SGD'};let optimizer='Adam';for(const [k,v] of Object.entries(optimizers))if(text.includes(k)){optimizer=v;break;}const explicitOptimizer=text.match(/(?:optimiseur|optimizer)\\s*(?:=|:)?\\s*([a-z0-9_-]+)/);if(explicitOptimizer&&!Object.keys(optimizers).some(k=>k.replace(/ /g,'')===explicitOptimizer[1].replace(/[-_]/g,'')))errors.push(`Optimiseur non reconnu: ${explicitOptimizer[1]}.`);\nconst max_epochs=valueAfter(text,/(-?\\d+)\\s*(?:epochs?|epoques?)/)??5;const batch_size=valueAfter(text,/(?:batch(?: size)?|lot)\\s*(?:=|:)?\\s*(-?\\d+)/)??128;const learning_rate=valueAfter(text,/(?:learning rate|lr|taux d.apprentissage)\\s*(?:=|:)?\\s*(-?\\d+(?:[.,]\\d+)?(?:e-?\\d+)?)/)??0.001;const strategy=/pre.?entrain|fine.?tun/.test(text)?'pretrain_finetune':'joint_training';const ae_type=/sparse|parcimon/.test(text)?'sparse':(/denois|debruit/.test(text)?'denoising':'standard');\nconst dropout=valueAfter(text,/dropout\\s*(?:=|:)?\\s*(\\d+(?:[.,]\\d+)?)/)??0;const weight_decay=valueAfter(text,/weight decay\\s*(?:=|:)?\\s*(\\d+(?:[.,]\\d+)?(?:e-?\\d+)?)/)??0;const gradient_clip=valueAfter(text,/(?:gradient clipping|clip)\\s*(?:=|:)?\\s*(\\d+(?:[.,]\\d+)?)/);const lambda_rec=valueAfter(text,/lambda[_ ]?rec\\s*(?:=|:)?\\s*(\\d+(?:[.,]\\d+)?)/)??1;const lambda_cls=valueAfter(text,/lambda[_ ]?cls\\s*(?:=|:)?\\s*(\\d+(?:[.,]\\d+)?)/)??1;const momentum=valueAfter(text,/momentum\\s*(?:=|:)?\\s*(\\d+(?:[.,]\\d+)?)/)??0.9;const sparsity_lambda=valueAfter(text,/(?:sparsity|parcimonie)\\s*(?:=|:)?\\s*(\\d+(?:[.,]\\d+)?(?:e-?\\d+)?)/)??0.001;const corruption_rate=valueAfter(text,/(?:corruption|bruit)\\s*(?:=|:)?\\s*(\\d+(?:[.,]\\d+)?)/)??0.3;\nconst numericTokens=[\n['epochs',text.match(/([^\\s,;]+)\\s*(?:epochs?|epoques?)/)?.[1]],\n['batch size',text.match(/(?:batch size|batch|lot)\\s*(?:=|:)?\\s*([^\\s,;]+)/)?.[1]],\n['learning rate',text.match(/(?:learning rate|lr|taux d.apprentissage)\\s*(?:=|:)?\\s*([^\\s,;]+)/)?.[1]],\n['dropout',text.match(/dropout\\s*(?:=|:)?\\s*([^\\s,;]+)/)?.[1]],\n['weight decay',text.match(/weight decay\\s*(?:=|:)?\\s*([^\\s,;]+)/)?.[1]],\n['gradient clipping',text.match(/(?:gradient clipping|clip)\\s*(?:=|:)?\\s*([^\\s,;]+)/)?.[1]],\n['lambda_rec',text.match(/lambda[_ ]?rec\\s*(?:=|:)?\\s*([^\\s,;]+)/)?.[1]],\n['lambda_cls',text.match(/lambda[_ ]?cls\\s*(?:=|:)?\\s*([^\\s,;]+)/)?.[1]],\n['momentum',text.match(/momentum\\s*(?:=|:)?\\s*([^\\s,;]+)/)?.[1]],\n['parcimonie',text.match(/(?:sparsity|parcimonie)\\s*(?:=|:)?\\s*([^\\s,;]+)/)?.[1]],\n['corruption',text.match(/(?:corruption|bruit)\\s*(?:=|:)?\\s*([^\\s,;]+)/)?.[1]]];\nfor(const [label,rawValue] of numericTokens){const raw=rawValue?.replace(/[.!?]+$/,'');if(raw!==undefined&&!/^-?\\d+(?:[.,]\\d+)?(?:e-?\\d+)?$/.test(raw))errors.push(`Paramètre numérique invalide pour ${label}: ${raw}.`);}\nconst train={experiment_id:experimentId,partitions_file:'',activation,optimizer,strategy,ae_type,reconstruction_loss:/mse/.test(text)?'MSE':'BCE',learning_rate,batch_size,max_epochs,patience:7,min_delta:0.0001,dropout,weight_decay,gradient_clip,lambda_rec,lambda_cls,momentum,sparsity_lambda,corruption_rate,seed};if(/\\b(?:mode\\s+)?(?:court|rapide|demo)\\b/.test(text))train.local_demo_max_samples=512;\nlet image_ids=[1609,22184,61706];const im=text.match(/images?\\s+([0-9,; et]+)/);if(im){const ids=im[1].match(/\\d+/g);if(ids?.length)image_ids=ids.map(Number);}const predict={experiment_id:'FINAL_seed42_51cabcaa',image_ids,include_logits:true,include_reconstruction:true,checkpoint:null};\nconst vals=[...ratios];if(['prepare','train'].includes(action)){if(vals.some(v=>!Number.isFinite(v)||v<=0||v>=1))errors.push('Chaque proportion doit être strictement comprise entre 0 et 1.');if(Math.abs(vals.reduce((a,b)=>a+b,0)-1)>1e-6)errors.push('La somme des proportions doit valoir 1 (tolérance 1e-6).');if(!Number.isInteger(seed))errors.push('La seed doit être entière.');}\nif(action==='train'){if(!Object.values(activations).includes(activation))errors.push('Activation hors domaine.');if(!Object.values(optimizers).includes(optimizer))errors.push('Optimiseur hors domaine.');if(!(learning_rate>=1e-5&&learning_rate<=1e-1))errors.push('Learning rate hors [1e-5,1e-1].');if(![32,64,128,256].includes(batch_size))errors.push('Batch size autorisé: 32, 64, 128 ou 256.');if(!(max_epochs>=1&&max_epochs<=50))errors.push('Epochs autorisées: 1 à 50.');if(!(dropout>=0&&dropout<=0.5))errors.push('Dropout hors [0,0.5].');if(weight_decay!==0&&!(weight_decay>=1e-6&&weight_decay<=1e-2))errors.push('Weight decay hors [1e-6,1e-2].');if(gradient_clip!==null&&!(gradient_clip>=0.5&&gradient_clip<=5))errors.push('Gradient clipping hors [0.5,5].');if(!(lambda_rec>=0.25&&lambda_rec<=2))errors.push('lambda_rec hors [0.25,2].');if(!(lambda_cls>=0.5&&lambda_cls<=2))errors.push('lambda_cls hors [0.5,2].');if(!(momentum>=0.8&&momentum<=0.99))errors.push('Momentum hors [0.8,0.99].');if(!(sparsity_lambda>=1e-5&&sparsity_lambda<=1e-2))errors.push('Coefficient de parcimonie hors [1e-5,1e-2].');if(!(corruption_rate>=0.1&&corruption_rate<=0.4))errors.push('Corruption DAE hors [0.1,0.4].');}\nif(action==='predict'&&image_ids.some(v=>!Number.isInteger(v)||v<0||v>=70000))errors.push('Les image_ids doivent être entre 0 et 69999.');if(errors.length)action='invalid';const exportPayload={export_name:`n8n_${stamp}_${suffix}`,include_inferences:true,source_action:action,conversation_summary:action==='export'?'Export de toutes les expériences demandé.':null};return {json:{action,status:errors.length?'error':'validated',original_message:original,errors,prepare,train,predict,export:exportPayload}};});"
+        "jsCode": "const technicalMessages = [\n    \"Prépare MNIST avec seed 42.5.\",\n    \"Prépare MNIST avec seed -42.\",\n    \"Entraîne MNIST avec dropout -0.2.\",\n    \"Entraîne MNIST avec 1.5 epoch.\",\n    \"Entraîne MNIST avec batch size 128.5.\",\n    \"Prépare MNIST avec une répartition 70/20/20.\",\n    \"Entraîne MNIST avec l'optimiseur Banana.\",\n    \"Entraîne MNIST avec learning rate 0.5.\",\n    \"Prépare MNIST avec une répartition 70/15/15 et seed 42.\",\n    \"Entraîne MNIST avec LeakyReLU, AdamW, 1 epoch, batch size 128, learning rate 0.001, seed 42, répartition 70/15/15, stratégie conjointe, auto-encodeur standard, sans régularisation.\",\n    \"Prédit les images 1609, 22184 et 61706.\",\n    \"Affiche les résultats scientifiques.\",\n    \"Exporte toutes les expériences.\"\n];\n\nconst source = $input.all();\n\nconst inputs = source.length === 1 && !source[0].json.chatInput\n    ? technicalMessages.map(chatInput => ({\n        json: {\n            chatInput,\n            technicalTest: true\n        }\n    }))\n    : source;\n\nfunction clean(v) {\n    return String(v)\n        .normalize('NFD')\n        .replace(/[\\u0300-\\u036f]/g, '')\n        .toLowerCase();\n}\n\n// Lecture du jeton complet avant conversion : aucun nombre tronqué.\nfunction readNumber(text, re, label, fallback, errors, integer = false) {\n    const matches = [...text.matchAll(re)];\n    if (!matches.length) return fallback;\n    const values = matches.map(m => {\n        const raw = (m[1] || '').replace(/[.!?]+$/, '').replace(/,$/, '');\n        if (!/^[+-]?(?:\\d+(?:[.,]\\d+)?|[.,]\\d+)(?:e[+-]?\\d+)?$/i.test(raw)) {\n            errors.push(`Paramètre numérique invalide pour ${label}: ${raw || '(absent)'}.`);\n            return null;\n        }\n        const value = Number(raw.replace(',', '.'));\n        if (!Number.isFinite(value) || (integer && !Number.isSafeInteger(value))) {\n            errors.push(`${label}: ${integer ? 'un entier valide est requis' : 'nombre fini requis'}.`);\n            return null;\n        }\n        return value;\n    });\n    if (values.some(v => v !== values[0])) errors.push(`Valeurs contradictoires pour ${label}.`);\n    return values[0];\n}\n\n// La virgule décimale est conservée; la ponctuation finale est retirée.\nfunction namedNumber(text, name, label, fallback, errors, integer = false) {\n    const re = new RegExp(`\\\\b(?:${name})\\\\b\\\\s*(?:=|:)?\\\\s*([^\\\\s;]*)`, 'g');\n    return readNumber(text, re, label, fallback, errors, integer);\n}\n\nreturn inputs.map((item, index) => {\n\n    const original = String(item.json.chatInput || '').trim();\n    const text = clean(original);\n    const errors = [];\n\n    let action = 'invalid';\n\n    if (/export/.test(text))\n        action = 'export';\n    else if (/predit|prediction|infer/.test(text))\n        action = 'predict';\n    else if (/resultats? scientifiques?|metriques?|evalu/.test(text))\n        action = 'evaluate';\n    else if (/entrain/.test(text))\n        action = 'train';\n    else if (/prepare|repartition|partition/.test(text))\n        action = 'prepare';\n    else\n        errors.push('Action non reconnue: utilisez préparation, entraînement, inférence, évaluation ou export.');\n\n    const stamp = Date.now();\n    const suffix = Math.random().toString(36).slice(2, 7).toUpperCase();\n\n    const experimentId = action === 'train'\n        ? `LOCAL_${stamp}_${suffix}`\n        : `REQ_${stamp}_${index}_${suffix}`;\n\n    let ratios = [0.70, 0.15, 0.15];\n\n    const rm = text.match(/(?<![\\w.,+-])([+-]?\\d+(?:[.,]\\d+)?)\\s*%?\\s*[\\/-]\\s*([+-]?\\d+(?:[.,]\\d+)?)\\s*%?\\s*[\\/-]\\s*([+-]?\\d+(?:[.,]\\d+)?)(?![\\w.,]\\d)/);\n\n    if (rm) {\n        ratios = rm.slice(1).map(v => Number(v.replace(',', '.')));\n\n        if (ratios.some(v => v > 1))\n            ratios = ratios.map(v => v / 100);\n    }\n\n    const seed = namedNumber(text, 'seed|graine', 'seed', 42, errors, true);\n\n    const prepare = {\n        experiment_id: experimentId,\n        train_ratio: ratios[0],\n        validation_ratio: ratios[1],\n        test_ratio: ratios[2],\n        seed,\n        normalize: true,\n        stratified: true\n    };\n\n    const activations = {\n        'leaky relu': 'LeakyReLU',\n        'leaky-relu': 'LeakyReLU',\n        leakyrelu: 'LeakyReLU',\n        sigmoid: 'Sigmoid',\n        tanh: 'Tanh',\n        relu: 'ReLU',\n        silu: 'SiLU',\n        swish: 'SiLU',\n        gelu: 'GELU',\n        swiglu: 'SwiGLU'\n    };\n\n    let activation = 'Tanh';\n\n    for (const [k, v] of Object.entries(activations))\n        if (text.includes(k)) {\n            activation = v;\n            break;\n        }\n\n    const explicitActivation = text.match(\n        /activation\\s*(?:=|:)?\\s*([a-z0-9_-]+(?:\\s+relu)?)/\n    );\n\n    if (\n        explicitActivation &&\n        !Object.keys(activations).some(\n            k => k.replace(/[ _-]/g, '') ===\n                explicitActivation[1].replace(/[ _-]/g, '')\n        )\n    )\n        errors.push(`Activation non reconnue: ${explicitActivation[1]}.`);\n\n    const optimizers = {\n        adamw: 'AdamW',\n        adam: 'Adam',\n        rmsprop: 'RMSProp',\n        'sgd avec momentum': 'SGD_momentum',\n        'sgd momentum': 'SGD_momentum',\n        'sgd_momentum': 'SGD_momentum',\n        'sgd-momentum': 'SGD_momentum',\n        sgd: 'SGD'\n    };\n\n    let optimizer = 'Adam';\n\n    for (const [k, v] of Object.entries(optimizers))\n        if (text.includes(k)) {\n            optimizer = v;\n            break;\n        }\n\n    const explicitOptimizer = text.match(\n        /(?:optimiseur|optimizer)\\s*(?:=|:)?\\s*([a-z0-9_-]+)/\n    );\n\n    if (\n        explicitOptimizer &&\n        !Object.keys(optimizers).some(\n            k => k.replace(/[ _-]/g, '') ===\n                explicitOptimizer[1].replace(/[-_]/g, '')\n        )\n    )\n        errors.push(`Optimiseur non reconnu: ${explicitOptimizer[1]}.`);\n\n    const max_epochs = readNumber(text, /([^\\s;]+)\\s+(?:epochs?|epoques?)\\b/g, 'epochs', 5, errors, true);\n    const batch_size = namedNumber(text, 'batch(?: size)?|lot', 'batch size', 128, errors, true);\n    const learning_rate = namedNumber(text, 'learning rate|lr|taux d.apprentissage', 'learning rate', 0.001, errors);\n\n    const strategy = /pre.?entrain|fine.?tun/.test(text)\n        ? 'pretrain_finetune'\n        : 'joint_training';\n\n    const ae_type = /sparse|parcimon/.test(text)\n        ? 'sparse'\n        : (/denois|debruit/.test(text) ? 'denoising' : 'standard');\n\n    const dropout = namedNumber(text, 'dropout', 'dropout', 0, errors);\n    const weight_decay = namedNumber(text, 'weight decay', 'weight decay', 0, errors);\n    const gradient_clip = namedNumber(text, 'gradient clipping|clip', 'gradient clipping', null, errors);\n    const lambda_rec = namedNumber(text, 'lambda[_ ]?rec', 'lambda_rec', 1, errors);\n    const lambda_cls = namedNumber(text, 'lambda[_ ]?cls', 'lambda_cls', 1, errors);\n    // Ne pas confondre le nom SGD momentum avec une valeur de momentum.\n    const momentumText = text.replace(/\\bsgd(?: avec)?[ _-]+momentum\\b/g, 'sgd');\n    const momentum = namedNumber(momentumText, 'momentum', 'momentum', 0.9, errors);\n    const sparsity_lambda = namedNumber(text, 'sparsity(?:_lambda)?|parcimonie', 'parcimonie', 0.001, errors);\n    const corruption_rate = namedNumber(text, 'corruption(?:_rate)?|bruit', 'corruption', 0.3, errors);\n\n    const train = {\n        experiment_id: experimentId,\n        partitions_file: '',\n        activation,\n        optimizer,\n        strategy,\n        ae_type,\n        reconstruction_loss: /mse/.test(text) ? 'MSE' : 'BCE',\n        learning_rate,\n        batch_size,\n        max_epochs,\n        patience: 7,\n        min_delta: 0.0001,\n        dropout,\n        weight_decay,\n        gradient_clip,\n        lambda_rec,\n        lambda_cls,\n        momentum,\n        sparsity_lambda,\n        corruption_rate,\n        seed\n    };\n\n    if (/\\b(?:mode\\s+)?(?:court|rapide|demo)\\b/.test(text) && !/\\b(?:sans|pas de)\\s+(?:mode\\s+)?(?:entrainement\\s+)?(?:court|rapide|demo)\\b/.test(text))\n        train.local_demo_max_samples = 512;\n\n    let image_ids = [1609, 22184, 61706];\n\n    const im = text.match(/images?\\s+([0-9,; et]+)/);\n\n    if (im) {\n        const ids = im[1].match(/\\d+/g);\n\n        if (ids?.length)\n            image_ids = ids.map(Number);\n    }\n\n    const predict = {\n        experiment_id: 'FINAL_seed42_51cabcaa',\n        image_ids,\n        include_logits: true,\n        include_reconstruction: true,\n        checkpoint: null\n    };\n\n    const vals = [...ratios];\n\n    if (['prepare', 'train'].includes(action)) {\n\n        if (vals.some(v => !Number.isFinite(v) || v <= 0 || v >= 1))\n            errors.push('Chaque proportion doit être strictement comprise entre 0 et 1.');\n\n        if (Math.abs(vals.reduce((a, b) => a + b, 0) - 1) > 1e-6)\n            errors.push('La somme des proportions doit valoir 1 (tolérance 1e-6).');\n\n        if (!Number.isSafeInteger(seed) || seed < 0 || seed > 4294967295)\n            errors.push('La seed doit être un entier entre 0 et 4294967295.');\n    }\n\n    if (action === 'train') {\n\n        if (!Object.values(activations).includes(activation))\n            errors.push('Activation hors domaine.');\n\n        if (!Object.values(optimizers).includes(optimizer))\n            errors.push('Optimiseur hors domaine.');\n\n        if (!(learning_rate >= 1e-5 && learning_rate <= 1e-1))\n            errors.push('Learning rate hors [1e-5,1e-1].');\n\n        if (![32, 64, 128, 256].includes(batch_size))\n            errors.push('Batch size autorisé: 32, 64, 128 ou 256.');\n\n        if (!Number.isInteger(max_epochs) || !(max_epochs >= 1 && max_epochs <= 50))\n            errors.push('Epochs autorisées: 1 à 50.');\n\n        if (!(dropout >= 0 && dropout <= 0.5))\n            errors.push('Dropout hors [0,0.5].');\n\n        if (\n            weight_decay !== 0 &&\n            !(weight_decay >= 1e-6 && weight_decay <= 1e-2)\n        )\n            errors.push('Weight decay hors [1e-6,1e-2].');\n\n        if (\n            gradient_clip !== null &&\n            !(gradient_clip >= 0.5 && gradient_clip <= 5)\n        )\n            errors.push('Gradient clipping hors [0.5,5].');\n\n        if (!(lambda_rec >= 0.25 && lambda_rec <= 2))\n            errors.push('lambda_rec hors [0.25,2].');\n\n        if (!(lambda_cls >= 0.5 && lambda_cls <= 2))\n            errors.push('lambda_cls hors [0.5,2].');\n\n        if (!(momentum >= 0.8 && momentum <= 0.99))\n            errors.push('Momentum hors [0.8,0.99].');\n\n        if (!(sparsity_lambda >= 1e-5 && sparsity_lambda <= 1e-2))\n            errors.push('Coefficient de parcimonie hors [1e-5,1e-2].');\n\n        if (!(corruption_rate >= 0.1 && corruption_rate <= 0.4))\n            errors.push('Corruption DAE hors [0.1,0.4].');\n    }\n\n    if (\n        action === 'predict' &&\n        image_ids.some(v => !Number.isInteger(v) || v < 0 || v >= 70000)\n    )\n        errors.push('Les image_ids doivent être entre 0 et 69999.');\n\n    if (errors.length)\n        action = 'invalid';\n\n    const exportPayload = {\n        export_name: `n8n_${stamp}_${suffix}`,\n        include_inferences: true,\n        source_action: action,\n        conversation_summary: action === 'export'\n            ? 'Export de toutes les expériences demandé.'\n            : null\n    };\n\n    return {\n        json: {\n            action,\n            status: errors.length ? 'error' : 'validated',\n            original_message: original,\n            errors,\n            prepare,\n            train,\n            predict,\n            export: exportPayload\n        }\n    };\n});"
       },
       "id": "a1-linear",
       "name": "A1 — Analyse et validation",
@@ -117,7 +117,7 @@
       "typeVersion": 2,
       "position": [
         -800,
-        -220
+        -224
       ]
     },
     {
@@ -272,7 +272,7 @@
       "typeVersion": 3.2,
       "position": [
         -560,
-        -220
+        -224
       ]
     },
     {
@@ -290,7 +290,7 @@
       "typeVersion": 4.2,
       "position": [
         -320,
-        -220
+        -224
       ],
       "onError": "continueErrorOutput"
     },
@@ -322,8 +322,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -100,
-        -220
+        -96,
+        -224
       ]
     },
     {
@@ -343,7 +343,7 @@
       "typeVersion": 4.2,
       "position": [
         160,
-        -220
+        -224
       ],
       "onError": "continueErrorOutput"
     },
@@ -361,8 +361,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        620,
-        -220
+        624,
+        -224
       ],
       "onError": "continueErrorOutput"
     },
@@ -376,8 +376,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        620,
-        60
+        624,
+        64
       ],
       "onError": "continueErrorOutput"
     },
@@ -395,35 +395,35 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1100,
-        -120
+        1104,
+        -128
       ],
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "return $input.all().map(item=>{const d=item.json;let output='Traitement terminé.';if(d.agent==='A2')output=`Préparation terminée: ${d.train_size} train, ${d.validation_size} validation, ${d.test_size} test. Partitions: ${d.partitions_file}.`;else if(d.agent==='A4'&&d.metrics)output=`Résultats scientifiques Colab: accuracy ${(d.metrics.accuracy*100).toFixed(3)} %, macro-F1 ${d.metrics.macro_f1.toFixed(6)}. Aucune réévaluation effectuée.`;else if(d.agent==='A5'&&d.source_action==='train'){const t=d.training_result;const m=t.validation_metrics;output=`Entraînement PyTorch terminé en ${t.duration_seconds.toFixed(2)} s; best epoch ${t.best_epoch}; checkpoint ${t.checkpoint}; validation: loss totale ${m.total_loss.toFixed(6)}, reconstruction ${m.rec_loss.toFixed(6)}, classification ${m.cls_loss.toFixed(6)}, accuracy ${(m.accuracy*100).toFixed(2)} %, macro-F1 ${m.macro_f1.toFixed(6)}. ${d.conversation_summary} Fichiers: ${d.files.join(', ')}.`;}else if(d.agent==='A5'&&d.source_action==='predict')output=`Inférence sans réentraînement terminée. ${d.conversation_summary} Fichiers: ${d.files.join(', ')}.`;else if(d.agent==='A5')output=`Export terminé: ${d.experiment_count} expériences. Fichiers: ${d.files.join(', ')}.`;return {json:{output,data:d}};});"
+        "jsCode": "\nfunction formatPredictions(summary) {\n\n    if (!summary)\n        return 'Aucune prédiction disponible.';\n\n    const regex = /image\\s+(\\d+):\\s*vraie classe\\s+(\\d+),\\s*prédiction\\s+(\\d+),\\s*probabilités\\s*\\[([^\\]]+)\\]/gi;\n\n    const predictions = [...summary.matchAll(regex)];\n\n    if (!predictions.length)\n        return summary;\n\n    let result = '';\n    let correct = 0;\n\n    for (const match of predictions) {\n\n        const imageId = match[1];\n        const trueClass = Number(match[2]);\n        const predictedClass = Number(match[3]);\n\n        const probabilities = match[4]\n            .split(',')\n            .map(p => Number(p.trim()));\n\n        const confidence = probabilities[predictedClass] * 100;\n\n        const isCorrect = trueClass === predictedClass;\n\n        if (isCorrect)\n            correct++;\n\n        result += `### 🖼️ Image n° ${imageId}\\n\\n`;\n\n        result += `- **Vraie classe :** ${trueClass}\\n`;\n        result += `- **Classe prédite :** ${predictedClass}\\n`;\n        result += `- **Confiance :** ${confidence.toFixed(4)} %\\n`;\n        result += `- **Résultat :** ${isCorrect ? '✅ Correct' : '❌ Incorrect'}\\n\\n`;\n\n        result += `**Probabilités des 10 classes :**\\n\\n`;\n\n        result += '| Classe | Probabilité |\\n';\n        result += '| :---: | ---: |\\n';\n\n        probabilities.forEach((p, index) => {\n\n            const label = index === predictedClass\n                ? `**${index}**`\n                : `${index}`;\n\n            const value = index === predictedClass\n                ? `**${p.toFixed(6)}**`\n                : p.toFixed(6);\n\n            result += `| ${label} | ${value} |\\n`;\n\n        });\n\n        result += '\\n---\\n\\n';\n\n    }\n\n    result += `**Bilan : ${correct}/${predictions.length} images correctement classifiées.**\\n\\n`;\n\n    return result;\n\n}\n\n\nfunction formatFiles(files) {\n\n    if (!Array.isArray(files) || !files.length)\n        return 'Aucun fichier disponible.';\n\n    return files.map(file => {\n\n        const icon = file.endsWith('.csv')\n            ? '📊'\n            : '📄';\n\n        return `- ${icon} \\`${file}\\``;\n\n    }).join('\\n');\n\n}\n\n\nreturn $input.all().map(item => {\n\n    const d = item.json;\n\n    let output = 'Traitement terminé.';\n\n\n    // ==================================================\n    // A2 — Préparation des données\n    // ==================================================\n\n    if (d.agent === 'A2') {\n\n        const total =\n            d.train_size +\n            d.validation_size +\n            d.test_size;\n\n        output = [\n            '## ✅ Préparation MNIST terminée',\n            '',\n            '### 📊 Répartition des données',\n            '',\n            '| Ensemble | Nombre d’images | Proportion |',\n            '| --- | ---: | ---: |',\n            `| Entraînement | ${d.train_size} | ${(d.train_size / total * 100).toFixed(2)} % |`,\n            `| Validation | ${d.validation_size} | ${(d.validation_size / total * 100).toFixed(2)} % |`,\n            `| Test | ${d.test_size} | ${(d.test_size / total * 100).toFixed(2)} % |`,\n            `| **Total** | **${total}** | **100 %** |`,\n            '',\n            '---',\n            '',\n            '### 📁 Fichier de partitions',\n            '',\n            `\\`${d.partitions_file}\\``,\n            '',\n            'Les données sont prêtes pour l’entraînement.'\n        ].join('\\n');\n\n    }\n\n\n    // ==================================================\n    // A4 — Résultats scientifiques Colab\n    // ==================================================\n\n    else if (d.agent === 'A4' && d.metrics) {\n\n        output = [\n            '## 🎓 Résultats scientifiques Colab',\n            '',\n            '### 📊 Performances du modèle final',\n            '',\n            '| Métrique | Valeur |',\n            '| --- | ---: |',\n            `| **Accuracy** | **${(d.metrics.accuracy * 100).toFixed(3)} %** |`,\n            `| **Macro-F1** | **${d.metrics.macro_f1.toFixed(6)}** |`,\n            '',\n            '---',\n            '',\n            '### ℹ️ Informations',\n            '',\n            '- Résultats scientifiques récupérés depuis Colab.',\n            '- Aucun nouvel entraînement effectué.',\n            '- Aucune réévaluation du test effectuée.'\n        ].join('\\n');\n\n    }\n\n\n    // ==================================================\n    // A3 + A4 + A5 — Entraînement et inférence\n    // ==================================================\n\n    else if (\n        d.agent === 'A5' &&\n        d.source_action === 'train'\n    ) {\n\n        const t = d.training_result;\n        const m = t.validation_metrics;\n\n        output = [\n            '## ✅ Entraînement PyTorch terminé',\n            '',\n            '### ⚙️ Informations sur l’entraînement',\n            '',\n            '| Paramètre | Valeur |',\n            '| --- | --- |',\n            '| Framework | PyTorch |',\n            `| Experiment ID | ${t.experiment_id || 'Non disponible'} |`,\n            `| Durée | **${t.duration_seconds.toFixed(2)} secondes** |`,\n            `| Best epoch | ${t.best_epoch} |`,\n            '',\n            '---',\n            '',\n            '### 📊 Métriques de validation',\n            '',\n            '| Métrique | Valeur |',\n            '| --- | ---: |',\n            `| **Accuracy** | **${(m.accuracy * 100).toFixed(2)} %** |`,\n            `| **Macro-F1** | **${m.macro_f1.toFixed(6)}** |`,\n            `| Loss totale | ${m.total_loss.toFixed(6)} |`,\n            `| Loss reconstruction | ${m.rec_loss.toFixed(6)} |`,\n            `| Loss classification | ${m.cls_loss.toFixed(6)} |`,\n            '',\n            '---',\n            '',\n            '## 🔍 Résultats des prédictions',\n            '',\n            formatPredictions(d.conversation_summary),\n            '',\n            '### 💾 Checkpoint sauvegardé',\n            '',\n            `\\`${t.checkpoint}\\``,\n            '',\n            '---',\n            '',\n            '### 📁 Fichiers générés',\n            '',\n            formatFiles(d.files),\n            '',\n            '---',\n            '',\n            '✅ Entraînement, inférence et export terminés.'\n        ].join('\\n');\n\n    }\n\n\n    // ==================================================\n    // A4 + A5 — Inférence sans réentraînement\n    // ==================================================\n\n    else if (\n        d.agent === 'A5' &&\n        d.source_action === 'predict'\n    ) {\n\n        output = [\n            '## ✅ Inférence terminée',\n            '',\n            '**Modèle utilisé :** modèle final Colab',\n            '',\n            '**Réentraînement :** Non',\n            '',\n            '---',\n            '',\n            '## 🔍 Résultats des prédictions',\n            '',\n            formatPredictions(d.conversation_summary),\n            '',\n            '### 📁 Fichiers générés',\n            '',\n            formatFiles(d.files),\n            '',\n            '---',\n            '',\n            '✅ Inférence et export terminés.'\n        ].join('\\n');\n\n    }\n\n\n    // ==================================================\n    // A5 — Export des expériences\n    // ==================================================\n\n    else if (d.agent === 'A5') {\n\n        output = [\n            '## ✅ Export des expériences terminé',\n            '',\n            '### 📊 Résumé de l’export',\n            '',\n            `**Nombre d’expériences exportées : ${d.experiment_count}**`,\n            '',\n            '---',\n            '',\n            '### 📁 Fichiers générés',\n            '',\n            formatFiles(d.files),\n            '',\n            '---',\n            '',\n            '✅ Export réalisé avec succès.'\n        ].join('\\n');\n\n    }\n\n\n    // ==================================================\n    // Réponse finale au chat n8n\n    // ==================================================\n\n    return {\n        json: {\n            output,\n            data: d\n        }\n    };\n\n});\n"
       },
       "id": "response-linear",
       "name": "Réponse utilisateur",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1360,
-        -120
+        1552,
+        -112
       ]
     },
     {
       "parameters": {
-        "jsCode": "return $input.all().map(item=>{const d=item.json;const messages=d.errors?.length?d.errors:[d.message||d.error?.message||'Erreur backend non détaillée.'];return {json:{output:`Demande refusée: ${messages.join(' ')}`,status:'error',details:d}};});"
+        "jsCode": "return $input.all().map(item => {\n\n    const d = item.json;\n\n    const messages = d.errors?.length\n        ? d.errors\n        : [d.message || d.error?.message || 'Erreur backend non détaillée.'];\n\n    return {\n        json: {\n            output: `Demande refusée: ${messages.join(' ')}`,\n            status: 'error',\n            details: d\n        }\n    };\n\n});"
       },
       "id": "error-linear",
       "name": "Réponse erreur",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1360,
-        180
+        1568,
+        192
       ]
     }
   ],
@@ -619,7 +619,8 @@
   },
   "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
   "versionId": "3101d2fa-f072-4721-976c-305234e2ad17",
   "meta": {

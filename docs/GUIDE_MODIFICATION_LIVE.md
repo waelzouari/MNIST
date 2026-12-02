@@ -10,7 +10,7 @@ montrer que chaque résultat contient `predicted_class`, `confidence` et
 
 ## 2. Modifier A4
 
-Ouvrir `inference.py`. Dans `predict`, juste après :
+Ouvrir `backend/inference.py`. Dans `predict`, juste après :
 
 ```python
 predicted = int(probabilities.argmax().item())
@@ -35,7 +35,7 @@ Puis, dans le dictionnaire `item`, après `confidence`, ajouter :
 
 ## 3. Modifier A5
 
-Ouvrir `export.py`. Après la création du fichier JSON, créer aussi un CSV des
+Ouvrir `backend/export.py`. Après la création du fichier JSON, créer aussi un CSV des
 inférences du nouvel export :
 
 ```python

@@ -3,23 +3,20 @@
 import csv
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 
 import pandas as pd
 
-from schemas import ExportRequest
+from backend import EXPORTS_DIR, LOCAL_RESULTS_DIR, PROJECT_ROOT, SCIENTIFIC_RESULTS_DIR
+from backend.schemas import ExportRequest
 
 
-ROOT = Path(__file__).resolve().parent
-RESULTS = ROOT / "results"
-EXPORTS = ROOT / "exports"
-EXPORTS.mkdir(exist_ok=True)
+EXPORTS_DIR.mkdir(exist_ok=True)
 
 
 def all_experiments() -> list[dict]:
-    original = json.loads((ROOT / "experiments.json").read_text())
+    original = json.loads((SCIENTIFIC_RESULTS_DIR / "experiments.json").read_text())
     local = []
-    for path in sorted(RESULTS.glob("*_history.json")):
+    for path in sorted(LOCAL_RESULTS_DIR.glob("*_history.json")):
         payload = json.loads(path.read_text())
         local.append({
             "experiment_id": payload["experiment_id"],
@@ -36,7 +33,7 @@ def all_experiments() -> list[dict]:
             "config": payload.get("parameters", {}),
             "validation_metrics": payload.get("validation_metrics", {}),
         })
-    for path in sorted(RESULTS.glob("*_error.json")):
+    for path in sorted(LOCAL_RESULTS_DIR.glob("*_error.json")):
         payload = json.loads(path.read_text())
         local.append({**payload, "stage": "LOCAL_DEMO", "execution_type": "local_demo_training"})
     by_id = {}
@@ -54,15 +51,15 @@ def export_results(request: ExportRequest) -> dict:
         "scientific_source_files": ["experiments.json", "experiments.csv"],
         "scientific_files_modified": False,
         "experiment_count": len(experiments), "experiments": experiments,
-        "missing_historical_data": json.loads((ROOT / "experiments_registry_warnings.json").read_text()),
+        "missing_historical_data": json.loads((SCIENTIFIC_RESULTS_DIR / "experiments_registry_warnings.json").read_text()),
     }
     if request.include_inferences:
-        inference_file = RESULTS / "local_inferences.json"
+        inference_file = LOCAL_RESULTS_DIR / "local_inferences.json"
         payload["inferences"] = json.loads(inference_file.read_text()) if inference_file.exists() else []
 
-    json_path = EXPORTS / f"{request.export_name}.json"
-    csv_path = EXPORTS / f"{request.export_name}.csv"
-    summary_path = EXPORTS / f"{request.export_name}_summary.json"
+    json_path = EXPORTS_DIR / f"{request.export_name}.json"
+    csv_path = EXPORTS_DIR / f"{request.export_name}.csv"
+    summary_path = EXPORTS_DIR / f"{request.export_name}_summary.json"
     json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     pd.json_normalize(experiments, sep=".").to_csv(csv_path, index=False, quoting=csv.QUOTE_MINIMAL)
     summary = {
@@ -75,7 +72,7 @@ def export_results(request: ExportRequest) -> dict:
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return {
         "status": "success", "agent": "A5", "experiment_count": len(experiments),
-        "files": [str(p.relative_to(ROOT)) for p in (json_path, csv_path, summary_path)],
+        "files": [str(p.relative_to(PROJECT_ROOT)) for p in (json_path, csv_path, summary_path)],
         "summary": summary,
         "source_action": request.source_action,
         "conversation_summary": request.conversation_summary,
